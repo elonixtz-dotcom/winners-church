@@ -8,7 +8,7 @@ const liveStreams = [
     subtitle: 'Lagos, Nigeria - Main Church',
     viewers: '14K',
     isLive: true,
-    videoId: 'Qm7LdfLiksA',
+    videoId: 'EqvTD2Bz0Bs',
     color: 'from-blue-600 to-blue-800'
   },
   {
@@ -17,7 +17,7 @@ const liveStreams = [
     subtitle: 'Dar es Salaam, Tanzania',
     viewers: '230',
     isLive: true,
-    videoId: 'EqvTD2Bz0Bs',
+    videoId: 'Qm7LdfLiksA',
     color: 'from-green-600 to-green-800'
   }
 ];
