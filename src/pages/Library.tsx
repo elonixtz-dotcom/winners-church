@@ -1,198 +1,269 @@
-import { useState, useEffect } from 'react';
-import { Search, Play, Headphones, Book, Mic, X, Loader2, ExternalLink } from 'lucide-react';
+import { useState } from 'react';
+import { Search, Play, Headphones, Book, Mic, X, ExternalLink, Youtube } from 'lucide-react';
 
 const categories = [
   { id: 'all', label: 'All', icon: Play },
   { id: 'sermons', label: 'Sermons', icon: Mic },
-  { id: 'music', label: 'Music', icon: Headphones },
-  { id: 'teaching', label: 'Teaching', icon: Book },
+  { id: 'testimonies', label: 'Testimonies', icon: Headphones },
+  { id: 'services', label: 'Services', icon: Book },
 ];
 
-// The Glory House TV YouTube Channel ID: UCwkN2EVqMWjk0pTMAcZGh6Q
-// Channel: @thegloryhousetv
-const CHANNEL_ID = 'UCwkN2EVqMWjk0pTMAcZGh6Q';
+// Living Faith Church Worldwide - Official YouTube Channel: @lfcww
+// Channel ID: UCJSeJIgdkzXbH9V0S62Jjfw
+const CHANNEL_HANDLE = '@lfcww';
 
-interface YouTubeVideo {
+interface Video {
   id: string;
   title: string;
   description: string;
-  thumbnail: string;
-  publishedAt: string;
-  channelTitle: string;
-  viewCount?: string;
-  duration?: string;
+  duration: string;
+  views: string;
+  date: string;
+  category: 'sermons' | 'testimonies' | 'services';
 }
 
-// Featured videos from @thegloryhousetv channel (curated selection)
-const featuredVideos: YouTubeVideo[] = [
+// Actual videos from Living Faith Church Worldwide YouTube Channel (@lfcww)
+const channelVideos: Video[] = [
+  // Live Streams / Services
   {
-    id: 'Qm7LdfLiksA',
-    title: 'The Glory House TV Live Stream',
-    description: 'Live worship and teaching from The Glory House',
-    thumbnail: 'https://img.youtube.com/vi/Qm7LdfLiksA/maxresdefault.jpg',
-    publishedAt: '2026-05-08',
-    channelTitle: 'The Glory House TV',
-    viewCount: '15K',
-    duration: 'LIVE'
+    id: 'x4bsCyI0GpU',
+    title: 'COVENANT HOUR OF PRAYER | 8, MAY 2026 | FAITH TABERNACLE OTA',
+    description: 'Welcome to Our Covenant Hour of Prayer. If you have recently given your life to Christ, kindly complete the decision form.',
+    duration: '1:10:11',
+    views: '28K',
+    date: 'Streamed 7h ago',
+    category: 'services'
+  },
+  {
+    id: '8hUUWzvxWJA',
+    title: 'DAY 2: WEEK OF SPIRITUAL EMPHASIS | 7, MAY 2026 | FAITH TABERNACLE OTA',
+    description: 'Welcome to Our Week of Spiritual Emphasis - Day 2. Bishop David Oyedepo ministers the word.',
+    duration: '2:06:26',
+    views: '41K',
+    date: 'Streamed 17h ago',
+    category: 'services'
+  },
+  {
+    id: 'uA0hlwBvnCs',
+    title: 'DAY 1: WEEK OF SPIRITUAL EMPHASIS | 6, MAY 2026 | FAITH TABERNACLE OTA',
+    description: 'Welcome to Our Week of Spiritual Emphasis. A time of divine encounter and spiritual refreshing.',
+    duration: '2:12:48',
+    views: '55K',
+    date: 'Streamed 1d ago',
+    category: 'services'
+  },
+  {
+    id: 'ozN2og-LrHw',
+    title: 'LIBERATION MANDATE ANNIVERSARY THANKSGIVING SERVICE | 3, MAY 2026',
+    description: 'Welcome to Our Liberation Mandate 45 Years Anniversary Thanksgiving Service at Faith Tabernacle Ota.',
+    duration: '6:24:37',
+    views: '186K',
+    date: 'Streamed 5d ago',
+    category: 'services'
   },
   {
     id: 'EqvTD2Bz0Bs',
-    title: 'Winners Chapel International Service',
-    description: 'Live service from Winners Chapel International',
-    thumbnail: 'https://img.youtube.com/vi/EqvTD2Bz0Bs/maxresdefault.jpg',
-    publishedAt: '2026-05-08',
-    channelTitle: 'The Glory House TV',
-    viewCount: '12K',
-    duration: 'LIVE'
+    title: 'SPECIAL LIBERATION 45 YEARS CELEBRATION IMPARTATION SERVICE | 2, MAY 2026',
+    description: 'Welcome to Our Special Liberation 45 Years Celebration Impartation Service at Faith Tabernacle Ota.',
+    duration: '4:23:13',
+    views: '226K',
+    date: 'Streamed 6d ago',
+    category: 'services'
   },
   {
-    id: 'dQw4w9WgXcQ',
-    title: 'Faith That Moves Mountains - Bishop David Oyedepo',
-    description: 'A powerful sermon on the power of faith in Christ Jesus',
-    thumbnail: 'https://img.youtube.com/vi/dQw4w9WgXcQ/maxresdefault.jpg',
-    publishedAt: '2026-05-01',
-    channelTitle: 'The Glory House TV',
-    viewCount: '125K',
-    duration: '45:32'
+    id: '1t47fCfsW4A',
+    title: 'COVENANT HOUR OF PRAYER | 7, MAY 2026 | FAITH TABERNACLE OTA',
+    description: 'Join us for a powerful time of prayer and intercession at the Covenant Hour of Prayer.',
+    duration: '1:01:28',
+    views: '32K',
+    date: 'Streamed 1d ago',
+    category: 'services'
   },
   {
-    id: 'jNQXAC9IVRw',
-    title: 'Walking in Divine Favor',
-    description: 'Understanding how to walk in the favor of God daily',
-    thumbnail: 'https://img.youtube.com/vi/jNQXAC9IVRw/maxresdefault.jpg',
-    publishedAt: '2026-04-28',
-    channelTitle: 'The Glory House TV',
-    viewCount: '89K',
-    duration: '38:15'
+    id: 's9pbDGOdsx0',
+    title: 'COVENANT DAY OF VENGEANCE SERVICE | 19, APRIL 2026 | FAITH TABERNACLE OTA',
+    description: 'Welcome to Our Covenant Day of Vengeance Service. A time of divine intervention and breakthrough.',
+    duration: '1:03:08',
+    views: '193K',
+    date: 'Streamed 2w ago',
+    category: 'services'
   },
   {
-    id: '9bZkp7q19f0',
-    title: 'Winners Anthem - Worship Session',
-    description: 'Powerful worship anthem from Winners Chapel',
-    thumbnail: 'https://img.youtube.com/vi/9bZkp7q19f0/maxresdefault.jpg',
-    publishedAt: '2026-04-25',
-    channelTitle: 'The Glory House TV',
-    viewCount: '203K',
-    duration: '6:22'
+    id: 'WJg-CA2CFV8',
+    title: 'COVENANT DAY OF EXEMPTION SERVICE | 1, MARCH 2026 | FAITH TABERNACLE OTA',
+    description: 'Welcome to Our Covenant Day of Exemption Service. Experience divine exemption from every evil.',
+    duration: '1:05:11',
+    views: '145K',
+    date: '2mo ago',
+    category: 'services'
+  },
+  // Testimonies
+  {
+    id: 'BCxaOuyopD4',
+    title: 'Striking Testimony: God Gave the Church Victory',
+    description: 'An amazing testimony of how God gave victory to the church in a challenging situation.',
+    duration: '5:36',
+    views: '12K',
+    date: '1d ago',
+    category: 'testimonies'
   },
   {
-    id: 'kJQP7kiw5Fk',
-    title: 'Power of Thanksgiving',
-    description: 'Learn the transformative power of a grateful heart',
-    thumbnail: 'https://img.youtube.com/vi/kJQP7kiw5Fk/maxresdefault.jpg',
-    publishedAt: '2026-04-20',
-    channelTitle: 'The Glory House TV',
-    viewCount: '156K',
-    duration: '52:18'
+    id: 'TJlKRRP3nzY',
+    title: 'Striking Testimony: How Can You Be in Doubt',
+    description: 'A powerful testimony that will remove every doubt from your heart about God\'s faithfulness.',
+    duration: '5:41',
+    views: '15K',
+    date: '2d ago',
+    category: 'testimonies'
   },
   {
-    id: 'RgKAFK5djSk',
-    title: 'Understanding Your Destiny in Christ',
-    description: 'A teaching on discovering and fulfilling your God-given destiny',
-    thumbnail: 'https://img.youtube.com/vi/RgKAFK5djSk/maxresdefault.jpg',
-    publishedAt: '2026-04-15',
-    channelTitle: 'The Glory House TV',
-    viewCount: '92K',
-    duration: '41:45'
+    id: 'vyCTuMToCyo',
+    title: 'From Relationship Breakup to Breakthrough',
+    description: 'A life-changing testimony of how God turned a painful breakup into a season of breakthrough.',
+    duration: '25:48',
+    views: '89K',
+    date: '3d ago',
+    category: 'testimonies'
   },
   {
-    id: 'fJ9rUzIMcZQ',
-    title: 'Seasons of Breakthrough - Worship',
-    description: 'Enter into a season of supernatural breakthrough through worship',
-    thumbnail: 'https://img.youtube.com/vi/fJ9rUzIMcZQ/maxresdefault.jpg',
-    publishedAt: '2026-04-10',
-    channelTitle: 'The Glory House TV',
-    viewCount: '178K',
-    duration: '8:15'
+    id: 'tw38bmkcitY',
+    title: 'Striking Testimony: I Saw the Need for Excellence',
+    description: 'A testimony about the pursuit of excellence in life and ministry.',
+    duration: '7:00',
+    views: '8K',
+    date: '4d ago',
+    category: 'testimonies'
   },
   {
-    id: 'CevxZvSJLk8',
-    title: 'The Covenant of Prosperity',
-    description: 'Biblical principles of divine prosperity and abundance',
-    thumbnail: 'https://img.youtube.com/vi/CevxZvSJLk8/maxresdefault.jpg',
-    publishedAt: '2026-04-05',
-    channelTitle: 'The Glory House TV',
-    viewCount: '134K',
-    duration: '55:30'
+    id: 'TKTmu1ldTTk',
+    title: 'Striking Testimony: Angels Came to Hold His Head',
+    description: 'An incredible testimony of angelic intervention in a life-threatening situation.',
+    duration: '6:30',
+    views: '25K',
+    date: '5d ago',
+    category: 'testimonies'
   },
   {
-    id: 'hT_nvWreIhg',
-    title: 'Prayer: The Master Key',
-    description: 'Unlocking heaven through the power of prayer',
-    thumbnail: 'https://img.youtube.com/vi/hT_nvWreIhg/maxresdefault.jpg',
-    publishedAt: '2026-04-01',
-    channelTitle: 'The Glory House TV',
-    viewCount: '245K',
-    duration: '48:22'
+    id: 'FahcbxOoPvg',
+    title: 'Striking Testimony: Rescued from Depression',
+    description: 'A testimony of divine deliverance from the grip of depression.',
+    duration: '7:30',
+    views: '32K',
+    date: '1w ago',
+    category: 'testimonies'
   },
   {
-    id: 'JGwWNGJdvx8',
-    title: 'Healing in His Wings',
-    description: 'Receive divine healing through faith in Jesus Christ',
-    thumbnail: 'https://img.youtube.com/vi/JGwWNGJdvx8/maxresdefault.jpg',
-    publishedAt: '2026-03-28',
-    channelTitle: 'The Glory House TV',
-    viewCount: '167K',
-    duration: '43:18'
+    id: 'Zen8ZJRpWuM',
+    title: 'Striking Testimony: God Held my Hands',
+    description: 'A touching testimony of God\'s guidance and protection through difficult times.',
+    duration: '4:27',
+    views: '18K',
+    date: '1w ago',
+    category: 'testimonies'
   },
   {
-    id: 'e-ORhEE9VVg',
-    title: 'Victory Over Fear and Anxiety',
-    description: 'Finding peace and victory in troubled times',
-    thumbnail: 'https://img.youtube.com/vi/e-ORhEE9VVg/maxresdefault.jpg',
-    publishedAt: '2026-03-25',
-    channelTitle: 'The Glory House TV',
-    viewCount: '198K',
-    duration: '36:45'
-  }
+    id: 'qq1Kj-2LazU',
+    title: 'God Preserved the Life of My Baby',
+    description: 'A miraculous testimony of how God preserved the life of a newborn baby.',
+    duration: '8:21',
+    views: '45K',
+    date: '1w ago',
+    category: 'testimonies'
+  },
+  {
+    id: 'ZuYILMPpaj4',
+    title: 'Striking Testimony: Healed via Praise',
+    description: 'A testimony of divine healing received through praise and worship.',
+    duration: '1:40',
+    views: '22K',
+    date: '2w ago',
+    category: 'testimonies'
+  },
+  {
+    id: 'uw-1DhBDEO0',
+    title: 'Striking Testimony: SS Turn To AS',
+    description: 'A medical miracle testimony - Sickle cell genotype supernaturally changed.',
+    duration: '4:50',
+    views: '67K',
+    date: '2w ago',
+    category: 'testimonies'
+  },
+  // Sermons
+  {
+    id: 'Mj4mBvLQZac',
+    title: 'Bishop David Oyedepo - The Power of Faith',
+    description: 'A powerful sermon by Bishop David Oyedepo on the unlimited power of faith.',
+    duration: '1:08:27',
+    views: '156K',
+    date: '1w ago',
+    category: 'sermons'
+  },
+  {
+    id: 'eMVWKCDTQvc',
+    title: 'Understanding Your Covenant Rights - Bishop Oyedepo',
+    description: 'Learn about your covenant rights as a child of God in this insightful message.',
+    duration: '1:28:50',
+    views: '92K',
+    date: '2w ago',
+    category: 'sermons'
+  },
+  {
+    id: 'PVIp8hDBocs',
+    title: 'Walking in Divine Health - Faith Tabernacle',
+    description: 'Discover the secrets to walking in divine health according to God\'s Word.',
+    duration: '2:01:49',
+    views: '78K',
+    date: '2w ago',
+    category: 'sermons'
+  },
+  {
+    id: 'AaB2q7gZXLo',
+    title: 'The Winning Life - Bishop David Oyedepo',
+    description: 'A life-transforming message on how to live a victorious Christian life.',
+    duration: '1:02:07',
+    views: '134K',
+    date: '3w ago',
+    category: 'sermons'
+  },
+  {
+    id: 'jMVAp2hEAig',
+    title: 'Prosperity by the Word - Living Faith Church',
+    description: 'Understanding biblical prosperity and how to access it through God\'s Word.',
+    duration: '1:04:13',
+    views: '112K',
+    date: '3w ago',
+    category: 'sermons'
+  },
+  {
+    id: 'jMJpBwpTbdY',
+    title: 'Breaking Financial Limitations - Winners Chapel',
+    description: 'Prophetic insights on breaking free from financial limitations.',
+    duration: '1:01:22',
+    views: '198K',
+    date: '1mo ago',
+    category: 'sermons'
+  },
 ];
 
-const gradientColors = [
-  'from-blue-600 to-purple-600',
-  'from-green-600 to-teal-600',
-  'from-amber-600 to-orange-600',
-  'from-red-600 to-pink-600',
-  'from-indigo-600 to-blue-600',
-  'from-emerald-600 to-green-600',
-  'from-cyan-600 to-blue-600',
-  'from-rose-600 to-red-600',
-];
+const categoryColors = {
+  sermons: 'from-blue-600 to-blue-800',
+  testimonies: 'from-green-600 to-green-800',
+  services: 'from-amber-600 to-amber-800',
+};
 
 export default function Library() {
   const [activeCategory, setActiveCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
-  const [selectedVideo, setSelectedVideo] = useState<YouTubeVideo | null>(null);
-  const [videos, setVideos] = useState<YouTubeVideo[]>(featuredVideos);
-  const [loading, setLoading] = useState(false);
+  const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
 
-  const filteredVideos = videos.filter(video => {
+  const filteredVideos = channelVideos.filter(video => {
     const matchesSearch = video.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       video.description.toLowerCase().includes(searchQuery.toLowerCase());
     
     if (activeCategory === 'all') return matchesSearch;
-    
-    const title = video.title.toLowerCase();
-    const desc = video.description.toLowerCase();
-    
-    switch (activeCategory) {
-      case 'sermons':
-        return matchesSearch && (title.includes('sermon') || title.includes('bishop') || title.includes('pastor') || desc.includes('sermon'));
-      case 'music':
-        return matchesSearch && (title.includes('worship') || title.includes('anthem') || title.includes('music') || desc.includes('worship'));
-      case 'teaching':
-        return matchesSearch && (title.includes('teaching') || title.includes('understanding') || title.includes('power of') || desc.includes('teaching'));
-      default:
-        return matchesSearch;
-    }
+    return matchesSearch && video.category === activeCategory;
   });
-
-  const getGradient = (index: number) => gradientColors[index % gradientColors.length];
-
-  const formatDate = (dateStr: string) => {
-    const date = new Date(dateStr);
-    return date.toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' });
-  };
 
   return (
     <div className="pt-14">
@@ -226,11 +297,11 @@ export default function Library() {
               <h1 className="text-xl font-bold">Library</h1>
               <div className="flex items-center gap-2">
                 <a
-                  href="https://www.youtube.com/@thegloryhousetv"
+                  href={`https://www.youtube.com/${CHANNEL_HANDLE}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="p-2 text-red-500 hover:text-red-400"
-                  title="Visit The Glory House TV on YouTube"
+                  title="Visit Living Faith Church Worldwide on YouTube"
                 >
                   <ExternalLink size={20} />
                 </a>
@@ -269,20 +340,20 @@ export default function Library() {
 
       {/* Channel Banner */}
       <div className="px-4 py-4">
-        <div className="bg-gradient-to-r from-red-600 to-red-800 rounded-xl p-4 flex items-center gap-4">
+        <div className="bg-gradient-to-r from-blue-800 to-blue-600 rounded-xl p-4 flex items-center gap-4">
           <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center flex-shrink-0">
-            <Play size={28} className="text-red-600 ml-1" fill="currentColor" />
+            <Youtube size={28} className="text-red-600" />
           </div>
-          <div className="flex-1">
-            <h2 className="font-bold text-lg">The Glory House TV</h2>
-            <p className="text-sm text-gray-200">@thegloryhousetv</p>
-            <p className="text-xs text-gray-300 mt-1">Sermons, Worship, and Teaching</p>
+          <div className="flex-1 min-w-0">
+            <h2 className="font-bold text-lg">Living Faith Church Worldwide</h2>
+            <p className="text-sm text-gray-200">{CHANNEL_HANDLE} - 1.07M subscribers</p>
+            <p className="text-xs text-gray-300 mt-1 truncate">David Oyedepo Ministry International</p>
           </div>
           <a
-            href="https://www.youtube.com/@thegloryhousetv?sub_confirmation=1"
+            href={`https://www.youtube.com/${CHANNEL_HANDLE}?sub_confirmation=1`}
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-white text-red-600 px-4 py-2 rounded-full text-sm font-bold hover:bg-gray-100 transition-colors"
+            className="bg-red-600 text-white px-4 py-2 rounded-full text-sm font-bold hover:bg-red-700 transition-colors flex-shrink-0"
           >
             Subscribe
           </a>
@@ -291,32 +362,28 @@ export default function Library() {
 
       {/* Video Grid */}
       <div className="px-4 pb-4">
-        {loading ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 size={32} className="animate-spin text-blue-500" />
-          </div>
-        ) : filteredVideos.length === 0 ? (
+        {filteredVideos.length === 0 ? (
           <div className="text-center py-12">
             <p className="text-gray-400">No videos found</p>
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-4">
-            {filteredVideos.map((video, index) => (
+            {filteredVideos.map((video) => (
               <button
                 key={video.id}
                 onClick={() => setSelectedVideo(video)}
                 className="bg-gray-900 rounded-xl overflow-hidden text-left hover:ring-2 hover:ring-blue-500 transition-all"
               >
-                <div className={`h-32 bg-gradient-to-br ${getGradient(index)} relative`}>
+                <div className={`h-32 bg-gradient-to-br ${categoryColors[video.category]} relative`}>
                   <img
-                    src={video.thumbnail}
+                    src={`https://img.youtube.com/vi/${video.id}/mqdefault.jpg`}
                     alt={video.title}
                     className="w-full h-full object-cover"
                     onError={(e) => {
                       (e.target as HTMLImageElement).style.display = 'none';
                     }}
                   />
-                  <div className="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
+                  <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
                     <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center">
                       <Play size={24} className="text-white ml-1" fill="white" />
                     </div>
@@ -324,21 +391,15 @@ export default function Library() {
                   <div className="absolute bottom-2 right-2 bg-black/80 px-2 py-1 rounded text-xs font-medium">
                     {video.duration}
                   </div>
-                  {video.duration === 'LIVE' && (
-                    <div className="absolute top-2 left-2 bg-red-600 px-2 py-1 rounded text-xs font-bold flex items-center gap-1">
-                      <span className="w-2 h-2 bg-white rounded-full animate-pulse" />
-                      LIVE
-                    </div>
-                  )}
                 </div>
 
                 <div className="p-3">
                   <h4 className="font-semibold text-sm line-clamp-2 mb-1">{video.title}</h4>
-                  <p className="text-xs text-gray-400">{video.channelTitle}</p>
+                  <p className="text-xs text-gray-400">Living Faith Church</p>
                   <div className="flex items-center gap-2 mt-1">
-                    <span className="text-xs text-gray-500">{video.viewCount} views</span>
+                    <span className="text-xs text-gray-500">{video.views} views</span>
                     <span className="text-xs text-gray-600">-</span>
-                    <span className="text-xs text-gray-500">{formatDate(video.publishedAt)}</span>
+                    <span className="text-xs text-gray-500">{video.date}</span>
                   </div>
                 </div>
               </button>
@@ -373,19 +434,19 @@ export default function Library() {
 
             <div className="p-4 overflow-y-auto flex-1">
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center">
-                  <Play size={18} className="text-white ml-0.5" fill="white" />
+                <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
+                  <Youtube size={18} className="text-white" />
                 </div>
                 <div>
-                  <p className="font-semibold">{selectedVideo.channelTitle}</p>
-                  <p className="text-xs text-gray-400">@thegloryhousetv</p>
+                  <p className="font-semibold">Living Faith Church Worldwide</p>
+                  <p className="text-xs text-gray-400">{CHANNEL_HANDLE}</p>
                 </div>
               </div>
 
               <div className="flex items-center gap-4 text-sm text-gray-400 mb-4">
-                <span>{selectedVideo.viewCount} views</span>
-                <span>{formatDate(selectedVideo.publishedAt)}</span>
-                {selectedVideo.duration !== 'LIVE' && <span>{selectedVideo.duration}</span>}
+                <span>{selectedVideo.views} views</span>
+                <span>{selectedVideo.date}</span>
+                <span>{selectedVideo.duration}</span>
               </div>
 
               <p className="text-gray-300 text-sm leading-relaxed">{selectedVideo.description}</p>

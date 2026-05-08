@@ -5,10 +5,10 @@ const liveStreams = [
   {
     id: 1,
     title: 'Winners Chapel International HQ',
-    subtitle: 'Lagos, Nigeria - Main Church',
-    viewers: '14K',
+    subtitle: 'Faith Tabernacle, Ota - Nigeria',
+    viewers: '28K',
     isLive: true,
-    videoId: 'EqvTD2Bz0Bs',
+    videoId: 'x4bsCyI0GpU',
     color: 'from-blue-600 to-blue-800'
   },
   {
@@ -17,7 +17,7 @@ const liveStreams = [
     subtitle: 'Dar es Salaam, Tanzania',
     viewers: '230',
     isLive: true,
-    videoId: 'Qm7LdfLiksA',
+    videoId: 'EqvTD2Bz0Bs',
     color: 'from-green-600 to-green-800'
   }
 ];
