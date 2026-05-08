@@ -144,10 +144,11 @@ export default function Home() {
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-black">
               <iframe
-                src={`https://www.youtube.com/embed/${liveStreams[activeStream].videoId}?autoplay=1&rel=0`}
+                src={`https://www.youtube.com/embed/${liveStreams[activeStream].videoId}?autoplay=1&rel=0&playsinline=1`}
                 className="w-full h-full"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
+                title={liveStreams[activeStream].title}
               />
             </div>
           )}
