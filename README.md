@@ -22,7 +22,45 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 ## Learn More
 
-To learn more about Next.js, take a look at the following resources:
+### IDEAS Components Integration
+
+This project includes IDEAS components that can be safely integrated without disrupting your existing codebase:
+
+1. **AI Advisor Component** - A spiritual advisor chatbot
+2. **Sermon Grid Component** - A component to display sermons with video playback
+
+These components are located in the `components/ideas` directory and can be used by importing them directly:
+
+```jsx
+import IdeasAIAdvisor from '@/components/IdeasAIAdvisor';
+import IdeasSermonGrid from '@/components/IdeasSermonGrid';
+
+function MyPage() {
+  return (
+    <div>
+      <h1>Welcome to our Church</h1>
+      <IdeasAIAdvisor />
+      <IdeasSermonGrid />
+    </div>
+  );
+}
+```
+
+To use these components, simply add them to your pages:
+
+```jsx
+import IdeasAIAdvisor from '@/components/IdeasAIAdvisor';
+
+export default function Home() {
+  return (
+    <div className="container mx-auto px-4 py-8">
+      <IdeasAIAdvisor />
+    </div>
+  );
+}
+```
+
+You can safely delete the original IDEAS folder after integrating these components.
 
 - [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
 - [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.

@@ -1,0 +1,45 @@
+stages:
+  - build
+  - test
+  - deploy
+
+variables:
+  NODE_ENV: development
+
+# Cache node modules
+cache:
+  paths:
+    - node_modules/
+
+# Build the application
+build:
+  stage: build
+  script:
+    - npm install
+    - npm run build
+  only:
+    - main
+
+# Run tests
+test:
+  stage: test
+  script:
+    - npm test
+  only:
+    - main
+
+# Deploy to production
+deploy:
+  stage: deploy
+  script:
+    - npm install --production
+    - npm run build
+    - npm run export
+    - cd out && git init
+    - git config user.name "GitLab CI"
+    - git config user.email "ci@gitlab.com"
+    - git add .
+    - git commit -m "Deploy to GitHub Pages"
+    - git push origin gh-pages
+  only:
+    - main
